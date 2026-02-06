@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 1 Lesson 14 Learning App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #fff1f2; /* 很淡很淡的粉色 */
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .tab-active { background-color: #f43f5e !important; color: white !important; border-color: #e11d48 !important; }
+        .grammar-card { transition: all 0.3s ease; }
+        .grammar-card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="min-h-screen flex flex-col items-center p-4">
+        <!-- Header -->
+        <header class="w-full max-w-2xl bg-white shadow-md rounded-3xl p-6 mb-6 border border-rose-100 flex items-center justify-between">
+            <div class="flex flex-col">
+                <h1 class="text-xl font-black text-rose-500 tracking-tight">HSK 1 - Lesson 14</h1>
+                <h2 class="text-sm text-pink-600 mt-0.5 font-bold">Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz</h2>
+                <h3 class="text-[10px] text-rose-400 italic font-bold">她买了不少衣服 / U koʻp kiyim sotib oldi</h3>
+            </div>
+            <i class="fa-solid fa-heart text-rose-300 text-2xl"></i>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex space-x-1.5 mb-6 bg-white/60 p-1 rounded-2xl border border-rose-100 w-full max-w-2xl overflow-x-auto">
+            <button onclick="switchTab('words')" id="tab-words" class="flex-1 flex items-center justify-center py-2 px-3 rounded-xl transition-all duration-300 text-[11px] font-bold border border-transparent text-rose-400">
+                <i class="fa-solid fa-book-open mr-1.5"></i> Leksika
+            </button>
+            <button onclick="switchTab('dialogue')" id="tab-dialogue" class="flex-1 flex items-center justify-center py-2 px-3 rounded-xl transition-all duration-300 text-[11px] font-bold border border-transparent text-rose-400">
+                <i class="fa-solid fa-comment-dots mr-1.5"></i> Matn
+            </button>
+            <button onclick="switchTab('grammar')" id="tab-grammar" class="flex-1 flex items-center justify-center py-2 px-3 rounded-xl transition-all duration-300 text-[11px] font-bold border border-transparent text-rose-400">
+                <i class="fa-solid fa-gears mr-1.5"></i> Gram.
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 flex items-center justify-center py-2 px-3 rounded-xl transition-all duration-300 text-[11px] font-bold border border-transparent text-rose-400">
+                <i class="fa-solid fa-gamepad mr-1.5"></i> Mashq
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <main id="content" class="w-full max-w-2xl min-h-[550px]">
+            <!-- Content will be injected by JavaScript -->
+        </main>
+
+        <footer class="w-full max-w-2xl mt-12 pb-12 text-center text-rose-400 text-[10px] uppercase tracking-[0.2em] font-black">
+            <p class="italic mb-2">HSK 1 - Lesson 14 Interaktiv Ilova</p>
+            <p>© 2026 Dilfuza Kāng lǎo shī (telegram@diffila)</p>
+        </footer>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { cn: "东西", py: "dōngxi", uz: "narsa-buyum", ru: "вещь, предмет", en: "thing, stuff", icon: "fa-cart-shopping" },
+            { cn: "一点儿", py: "yidiǎnr", uz: "bir oz, ozgina", ru: "немного, чуть-чуть", en: "a bit, a little", icon: "fa-ellipsis" },
+            { cn: "苹果", py: "píngguo", uz: "olma", ru: "яблоко", en: "apple", icon: "fa-apple-whole" },
+            { cn: "看见", py: "kànjiàn", uz: "ko'rmoq", ru: "видеть, увидеть", en: "to see", icon: "fa-eye" },
+            { cn: "先生", py: "xiānsheng", uz: "janob", ru: "господин, мистер", en: "Mr., gentleman", icon: "fa-user-tie" },
+            { cn: "开", py: "kāi", uz: "haydamoq", ru: "водить (машину)", en: "to drive", icon: "fa-key" },
+            { cn: "车", py: "chē", uz: "mashina", ru: "машина", en: "car", icon: "fa-car" },
+            { cn: "回来", py: "huílai", uz: "qaytmoq", ru: "возвращаться", en: "to come back", icon: "fa-person-walking-arrow-loop-left" },
+            { cn: "分钟", py: "fēnzhōng", uz: "daqiqa", ru: "минута", en: "minute", icon: "fa-clock" },
+            { cn: "衣服", py: "yīfu", uz: "kiyim", ru: "одежда", en: "clothes", icon: "fa-shirt" },
+            { cn: "漂亮", py: "piàoliang", uz: "chiroyli", ru: "красивый", en: "beautiful", icon: "fa-sparkles" },
+            { cn: "不少", py: "bùshǎo", uz: "ko'p", ru: "немало, много", en: "quite a lot, many", icon: "fa-plus-minus" },
+            { cn: "这些", py: "zhèxiē", uz: "bular", ru: "эти", en: "these", icon: "fa-object-group" },
+            { cn: "都", py: "dōu", uz: "hamma", ru: "все", en: "all, both", icon: "fa-circle-check" },
+        ];
+
+        const dialogues = [
+            {
+                title: "1. 在宿舍 - Yotoqxonada",
+                content: [
+                    { role: "A", cn: "昨天上午你去哪儿了？", py: "Zuótiān shàngwǔ nǐ qù nǎr le?", uz: "Sen kecha ertalab qayerga bording?", ru: "Куда ты ходил вчера утром?", en: "Where did you go yesterday morning?" },
+                    { role: "B", cn: "我去商店买东西了。", py: "Wǒ qù shāngdiàn mǎi dōngxi le.", uz: "Men do'konga borib narsalar oldim.", ru: "Я ходил в магазин за покупками.", en: "I went to the store to buy things." },
+                    { role: "A", cn: "你买什么了？", py: "Nǐ mǎi shénme le?", uz: "Sen nima sotib olding?", ru: "Что ты купил?", en: "What did you buy?" },
+                    { role: "B", cn: "我买了一点儿苹果。", py: "Wǒ mǎile yìdiǎnr píngguo.", uz: "Men ozgina olma sotib oldim.", ru: "Я купил немного яблок.", en: "I bought a few apples." }
+                ]
+            },
+            {
+                title: "2. 在公司 - Korxonada",
+                content: [
+                    { role: "A", cn: "你看见张先生了吗？", py: "Nǐ kànjiàn Zhāng xiānsheng le ma?", uz: "Sen janob Jangni ko'rdingmi?", ru: "Ты видел господина Чжана?", en: "Did you see Mr. Zhang?" },
+                    { role: "B", cn: "看见了，他去学开车了。", py: "Kànjiàn le, tā qù xué kāichē le.", uz: "Ko'rdim, u mashina haydashni o'rganishga ketdi.", ru: "Видел, он ушел учиться водить машину.", en: "I did, he went to learn to drive a car." },
+                    { role: "A", cn: "他什么时候能回来？", py: "Tā shénme shíhou néng huílai?", uz: "U qachon qaytib keladi?", ru: "Когда он сможет вернуться?", en: "When can he come back?" },
+                    { role: "B", cn: "40分钟后回来。", py: "Sìshí fēnzhōng hòu huílai.", uz: "40 daqiqadan so'ng qaytib keladi.", ru: "Вернется через 40 минут.", en: "He will be back after 40 minutes." }
+                ]
+            },
+            {
+                title: "3. 在商店门口 - Do'kon oldida",
+                content: [
+                    { role: "A", cn: "王方的衣服太漂亮了！", py: "Wáng Fāng de yīfu tài piàoliang le!", uz: "Vangfangning kiyimlari juda chiroyli ekan!", ru: "Одежда Ван Фан очень красивая!", en: "Wang Fang's clothes are so beautiful!" },
+                    { role: "B", cn: "是啊，她买了不少衣服。", py: "Shì a, tā mǎile bùshǎo yīfu.", uz: "Ha, u ko'p kiyim sotib oldi.", ru: "Да, она купила немало одежды.", en: "Yes, she bought quite a few clothes." }
+                ]
+            }
+        ];
+
+        const quizzes = [
+            { uz: "U mashina haydashni o'rganishga ketdi.", ru: "Он ушел учиться водить машину.", en: "He went to learn to drive a car.", answer: ['他', '去学', '开车', '了'], py: "Tā qù xué kāichē le.", color: "bg-rose-50" },
+            { uz: "Men ozgina olma sotib oldim.", ru: "Я купил немного яблок.", en: "I bought a few apples.", answer: ['我', '买了', '一点儿', '苹果'], py: "Wǒ mǎile yìdiǎnr píngguo.", color: "bg-pink-50" },
+            { uz: "Vangfang ko'p kiyim sotib oldi.", ru: "Ван Фан купила немало одежды.", en: "Wang Fang bought quite a few clothes.", answer: ['王方', '买了', '不少', '衣服'], py: "Wáng Fāng mǎile bùshǎo yīfu.", color: "bg-fuchsia-50" }
+        ];
+
+        let state = {
+            activeTab: 'words',
+            currentWordIndex: 0,
+            showTranslation: false,
+            quizIndex: 0,
+            userSequence: [],
+            shuffledOptions: [],
+            isSpeaking: false
+        };
+
+        const apiKey = "";
+
+        // Core Functions
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            render();
+        }
+
+        async function speak(text) {
+            if (state.isSpeaking) return;
+            state.isSpeaking = true;
+            render();
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Say clearly: ${text}` }] }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+                        },
+                        model: "gemini-2.5-flash-preview-tts"
+                    })
+                });
+                const result = await response.json();
+                const audioData = result.candidates[0].content.parts[0].inlineData.data;
+                const audioBlob = pcmToWav(audioData, 24000);
+                const audio = new Audio(URL.createObjectURL(audioBlob));
+                audio.onended = () => { state.isSpeaking = false; render(); };
+                audio.play();
+            } catch (e) {
+                state.isSpeaking = false;
+                render();
+            }
+        }
+
+        function pcmToWav(base64Pcm, sampleRate) {
+            const pcmData = Uint8Array.from(atob(base64Pcm), c => c.charCodeAt(0));
+            const wavHeader = new ArrayBuffer(44);
+            const view = new DataView(wavHeader);
+            const writeString = (offset, string) => { for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i)); };
+            writeString(0, 'RIFF'); view.setUint32(4, 36 + pcmData.length, true);
+            writeString(8, 'WAVE'); writeString(12, 'fmt '); view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            writeString(36, 'data'); view.setUint32(40, pcmData.length, true);
+            return new Blob([wavHeader, pcmData], { type: 'audio/wav' });
+        }
+
+        function shuffleQuiz() {
+            const quiz = quizzes[state.quizIndex];
+            state.shuffledOptions = [...quiz.answer].sort(() => Math.random() - 0.5);
+            state.userSequence = [];
+            render();
+        }
+
+        function handleQuizClick(word, idx) {
+            state.userSequence.push(word);
+            state.shuffledOptions.splice(idx, 1);
+            render();
+        }
+
+        // Render Functions
+        function render() {
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('tab-active');
+                if (btn.id === `tab-${state.activeTab}`) btn.classList.add('tab-active');
+            });
+
+            const content = document.getElementById('content');
+            content.innerHTML = '';
+            
+            if (state.activeTab === 'words') renderWords(content);
+            else if (state.activeTab === 'dialogue') renderDialogue(content);
+            else if (state.activeTab === 'grammar') renderGrammar(content);
+            else if (state.activeTab === 'quiz') renderQuiz(content);
+        }
+
+        function renderWords(container) {
+            const word = vocabulary[state.currentWordIndex];
+            container.innerHTML = `
+                <div class="animate-fade-in bg-white rounded-[2rem] p-8 shadow-md flex flex-col items-center min-h-[400px] justify-between text-center relative border border-rose-100">
+                    <div class="mt-4 p-5 bg-rose-50/50 rounded-3xl mb-4 relative">
+                        <i class="fa-solid ${word.icon} text-3xl text-rose-500"></i>
+                        <button onclick="speak('${word.cn}')" class="absolute -right-12 top-1/2 -translate-y-1/2 p-3 bg-white border border-rose-200 text-rose-500 rounded-full shadow-sm">
+                            <i class="fa-solid ${state.isSpeaking ? 'fa-spinner fa-spin' : 'fa-volume-high'}"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <h3 class="text-5xl font-black text-slate-800">${word.cn}</h3>
+                        <p class="text-xl text-rose-500 font-bold mb-4 italic">${word.py}</p>
+                        <div class="${state.showTranslation ? 'opacity-100' : 'opacity-0'} transition-opacity">
+                            <p class="text-2xl text-slate-600 border-t border-rose-100 pt-4 mt-2 font-black">${word.uz}</p>
+                            <p class="text-[10px] text-slate-500 font-medium italic mt-1 uppercase">RU: ${word.ru} / EN: ${word.en}</p>
+                        </div>
+                    </div>
+                    <div class="w-full mt-8">
+                        <button onclick="state.showTranslation = !state.showTranslation; render()" class="text-rose-600 py-2 w-full font-black uppercase tracking-widest text-xs border border-rose-100 rounded-xl mb-4">
+                            ${state.showTranslation ? 'Yashirish' : 'Tarjimani ko\'rish'}
+                        </button>
+                        <div class="flex justify-between items-center px-6">
+                            <button onclick="state.currentWordIndex = Math.max(0, state.currentWordIndex-1); state.showTranslation=false; render()" class="text-rose-400 disabled:opacity-20"><i class="fa-solid fa-chevron-left text-2xl"></i></button>
+                            <span class="text-sm font-bold text-rose-300">${state.currentWordIndex + 1} / ${vocabulary.length}</span>
+                            <button onclick="state.currentWordIndex = Math.min(vocabulary.length-1, state.currentWordIndex+1); state.showTranslation=false; render()" class="text-rose-400 disabled:opacity-20"><i class="fa-solid fa-chevron-right text-2xl"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function renderDialogue(container) {
+            let html = '<div class="animate-fade-in space-y-6">';
+            dialogues.forEach(d => {
+                html += `
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-rose-100">
+                    <h3 class="text-sm font-black text-rose-600 mb-6 flex items-center px-2 uppercase tracking-wide">
+                        <div class="w-1 h-4 bg-rose-300 rounded-full mr-2"></div> ${d.title}
+                    </h3>
+                    <div class="space-y-6">`;
+                d.content.forEach(line => {
+                    html += `
+                    <div class="flex flex-col ${line.role === 'A' ? 'items-start' : 'items-end'}">
+                        <div class="max-w-[85%] p-4 rounded-2xl border ${line.role === 'A' ? 'bg-white border-rose-200' : 'bg-rose-50 border-rose-300'}">
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="text-xl font-black text-slate-900">${line.cn}</div>
+                                <i onclick="speak('${line.cn}')" class="fa-solid fa-volume-high text-rose-500 cursor-pointer text-sm"></i>
+                            </div>
+                            <div class="text-[11px] italic text-rose-600 font-bold">${line.py}</div>
+                            <div class="mt-2 pt-2 border-t border-rose-200 text-xs text-slate-600 font-bold">${line.uz}</div>
+                            <div class="text-[9px] text-slate-500 italic">RU: ${line.ru} / EN: ${line.en}</div>
+                        </div>
+                    </div>`;
+                });
+                html += `</div></div>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderGrammar(container) {
+            container.innerHTML = `
+            <div class="animate-fade-in space-y-6">
+                <!-- 1. Modal Verb '了' -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-rose-100 grammar-card">
+                    <h4 class="font-black text-sm mb-4 text-rose-600 uppercase tracking-wider">1. "了" (le) - Harakat yakuni</h4>
+                    <p class="text-[11px] text-slate-600 mb-4 font-bold">Harakat sodir bo'lganini yoki yakunlanganini bildiradi.</p>
+                    <div class="bg-rose-50/40 p-4 rounded-2xl border border-rose-200 space-y-3">
+                        <div class="text-lg font-black text-slate-900 underline decoration-rose-300">我买了一点儿苹果。</div>
+                        <div class="text-xs text-rose-600 font-bold italic">Wǒ mǎile yìdiǎnr píngguo.</div>
+                        <div class="text-[10px] text-slate-700 font-black mt-2">UZ: Men ozgina olma sotib oldim.</div>
+                        <div class="text-[9px] text-slate-500 italic">RU: Я купил немного яблок. / EN: I bought a few apples.</div>
+                    </div>
+                </div>
+
+                <!-- 2. Time Word '后' -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-rose-100 grammar-card">
+                    <h4 class="font-black text-sm mb-4 text-rose-600 uppercase tracking-wider">2. "后" (hòu) - Keyin / So'ng</h4>
+                    <p class="text-[11px] text-slate-600 mb-4 font-bold">Vaqt yoki hodisadan keyingi paytni bildiradi.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-rose-50/40 p-3 rounded-xl border border-rose-200">
+                            <div class="font-black text-slate-800">40分钟后</div>
+                            <div class="text-[10px] text-rose-500 font-bold italic">40 daqiqadan so'ng</div>
+                        </div>
+                        <div class="bg-rose-50/40 p-3 rounded-xl border border-rose-200">
+                            <div class="font-black text-slate-800">星期三后</div>
+                            <div class="text-[10px] text-rose-500 font-bold italic">Chorshanbadan keyin</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Adjective Predicate -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-rose-100 grammar-card">
+                    <h4 class="font-black text-sm mb-4 text-rose-600 uppercase tracking-wider">3. "漂亮" (piàoliang) va "不少" (bùshǎo)</h4>
+                    <p class="text-[11px] text-slate-600 mb-4 font-bold">Sifatlar gapda kesim vazifasida keladi.</p>
+                    <div class="bg-rose-50/40 p-4 rounded-2xl border border-rose-200 space-y-4">
+                        <div>
+                            <div class="text-lg font-black text-slate-900 underline decoration-rose-300">王方的衣服太漂亮了！</div>
+                            <div class="text-[10px] text-slate-700 font-black">Vangfangning kiyimlari juda chiroyli!</div>
+                        </div>
+                        <div class="pt-2 border-t border-rose-100">
+                            <div class="text-lg font-black text-slate-900 underline decoration-rose-300">她买了不少衣服。</div>
+                            <div class="text-[10px] text-slate-700 font-black">U ko'p kiyim sotib oldi. (不少 = ko'p)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Adverb '都' -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-rose-100 grammar-card">
+                    <h4 class="font-black text-sm mb-4 text-rose-600 uppercase tracking-wider">4. 副词 "都" (dōu) - Hamma</h4>
+                    <p class="text-[11px] text-slate-600 mb-4 font-bold">Barcha narsa yoki kishilarni qamrab olish uchun ishlatiladi.</p>
+                    <div class="bg-rose-50/40 p-4 rounded-2xl border border-rose-200">
+                        <div class="text-lg font-black text-slate-900 underline decoration-rose-300">这些都是王方的东西。</div>
+                        <div class="text-xs text-rose-600 font-bold mt-1 italic">Zhèxiē dōu shì Wáng Fāng de dōngxi.</div>
+                        <div class="text-[10px] text-slate-700 font-black mt-2">UZ: Bularning barchasi Vangfangning narsalari.</div>
+                        <div class="text-[9px] text-slate-500 italic">RU: Это всё вещи Ван Фан. / EN: These are all Wang Fang's things.</div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderQuiz(container) {
+            const quiz = quizzes[state.quizIndex];
+            const isDone = state.userSequence.length === quiz.answer.length;
+            const isCorrect = JSON.stringify(state.userSequence) === JSON.stringify(quiz.answer);
+
+            container.innerHTML = `
+            <div class="animate-fade-in bg-white rounded-[2rem] p-8 shadow-lg border border-rose-200">
+                <div class="flex justify-between items-center mb-8">
+                    <h4 class="text-sm font-black text-rose-600 tracking-widest uppercase italic">Gapni tuzing</h4>
+                    <div class="flex space-x-1.5">${quizzes.map((_,i) => `<div class="h-1.5 rounded-full ${state.quizIndex===i ? 'bg-rose-500 w-8' : 'bg-rose-100 w-2'}"></div>`).join('')}</div>
+                </div>
+                
+                <div class="${quiz.color} rounded-2xl p-6 min-h-[160px] flex flex-col items-center justify-center border border-rose-200 shadow-inner">
+                    <div class="text-center text-rose-700 text-lg mb-4 font-black italic">"${quiz.uz}"</div>
+                    <div class="text-center text-rose-400 text-[10px] mb-6 font-bold uppercase">RU: ${quiz.ru} / EN: ${quiz.en}</div>
+                    <div class="flex flex-wrap gap-2.5 justify-center min-h-[40px] items-center text-4xl font-black text-slate-900">
+                        ${state.userSequence.map(w => `<span>${w}</span>`).join('')}
+                    </div>
+                    ${isCorrect ? `<div class="mt-4 text-emerald-500 font-black text-[10px]">BARAKALLA! <i onclick="speak('${quiz.answer.join('')}')" class="fa-solid fa-volume-high cursor-pointer ml-2"></i></div>` : ''}
+                </div>
+
+                <div class="mt-10 flex flex-wrap gap-3 justify-center min-h-[80px]">
+                    ${state.shuffledOptions.map((w, i) => `<button onclick="handleQuizClick('${w}', ${i})" class="px-6 py-3 bg-white border-2 border-rose-200 rounded-xl font-black text-3xl text-slate-700 hover:bg-rose-50 shadow-sm">${w}</button>`).join('')}
+                </div>
+                
+                <div class="w-full flex justify-between items-center border-t border-rose-200 pt-6 mt-8">
+                    <button onclick="shuffleQuiz()" class="text-[11px] font-black text-rose-400 uppercase tracking-widest bg-rose-50 px-3 py-1.5 rounded-lg"><i class="fa-solid fa-rotate-left mr-1.5"></i> Tozalash</button>
+                    <div class="flex gap-2">
+                        <button onclick="state.quizIndex = Math.max(0, state.quizIndex-1); shuffleQuiz();" class="p-2 text-rose-300 disabled:opacity-20"><i class="fa-solid fa-chevron-left text-2xl"></i></button>
+                        <button onclick="state.quizIndex = Math.min(quizzes.length-1, state.quizIndex+1); shuffleQuiz();" class="p-2 text-rose-400 disabled:opacity-20"><i class="fa-solid fa-chevron-right text-2xl"></i></button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        window.onload = () => {
+            shuffleQuiz();
+            render();
+        };
+    </script>
+</body>
+</html>
